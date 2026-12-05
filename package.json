@@ -4,6 +4,9 @@
   "description": "Secure, audited SSH access for AI agents via Model Context Protocol. Agents never see private keys.",
   "main": "src/index.js",
   "type": "module",
+  "bin": {
+    "lockstep": "bin/lockstep.js"
+  },
   "scripts": {
     "start": "node src/index.js",
     "lint": "eslint src/**/*.js",
@@ -11,7 +14,7 @@
   },
   "keywords": ["mcp", "ssh", "security", "agents", "lockstep"],
   "author": "",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "ssh2": "^1.15.0",

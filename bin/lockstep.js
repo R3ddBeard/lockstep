@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import fs from "fs";
+
+const CONFIG_PATH = process.env.LOCKSTEP_CONFIG || "config.json";
 import path from "path";
 
 const CONFIG_PATH = process.env.LOCKSTEP_CONFIG || "config.json";
@@ -16,6 +18,17 @@ function saveConfig(cfg) {
 }
 
 const [cmd, sub, ...args] = process.argv.slice(2);
+
+function loadConfig() {
+  if (!fs.existsSync(CONFIG_PATH)) {
+    return { hosts: {}, policy: { blocklist: [] } };
+  }
+  return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf-8"));
+}
+
+function saveConfig(cfg) {
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2));
+}
 
 if (cmd === "config" && sub === "show") {
   const cfg = loadConfig();
