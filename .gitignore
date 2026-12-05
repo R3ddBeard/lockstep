@@ -1,0 +1,8 @@
+node_modules
+config.json
+config.local.json
+*.log
+grants.db
+audit.db
+.env
+.DS_Store

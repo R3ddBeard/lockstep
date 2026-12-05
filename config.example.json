@@ -1,0 +1,14 @@
+{
+  "hosts": {
+    "example": {
+      "host": "192.168.0.1",
+      "username": "agent",
+      "privateKeyPath": "/home/ssh-wrapper/.ssh/id_ed25519"
+    }
+  },
+  "policy": {
+    "blocklist": ["rm -rf", "mkfs", "dd if="]
+  },
+  "auditDb": "audit.db",
+  "grantDb": "grants.db"
+}
