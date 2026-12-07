@@ -3,11 +3,10 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { checkGrant } from "./grant.js";
-import { isDangerous, isLocalDangerous } from "./policy.js";
+import { isDangerous } from "./policy.js";
 import { logCommand } from "./audit.js";
 import { loadConfig } from "./config.js";
 import { runSshCommand } from "./ssh.js";
-import { execLocalCommand } from "./local.js";
 
 const config = loadConfig();
 
@@ -33,18 +32,6 @@ const TOOLS = [
       required: ["hostName", "command"]
     }
   },
-  {
-    name: "execute_local_command",
-    description:
-      "Execute a command on the machine running the Lockstep server. Subject to the same policy and audit logs as remote commands.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        command: { type: "string" }
-      },
-      required: ["command"]
-    }
-  }
 ];
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
@@ -78,27 +65,6 @@ async function executeRemote(hostName, command) {
   }
 }
 
-async function executeLocal(command) {
-  if (isLocalDangerous(command)) {
-    await logCommand("local", command, "blocked");
-    throw new Error("Command blocked by policy");
-  }
-
-  try {
-    const { stdout, stderr } = await execLocalCommand(command);
-    await logCommand("local", command, "executed");
-    return {
-      _meta: { local: true, command },
-      content: [
-        { type: "text", text: `Local command executed.\n\nSTDOUT:\n${stdout || "(empty)"}\n\nSTDERR:\n${stderr || "(empty)"}` }
-      ]
-    };
-  } catch (err) {
-    await logCommand("local", command, "failed");
-    throw err;
-  }
-}
-
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
 
@@ -108,13 +74,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       command: z.string()
     }).parse(args);
     return executeRemote(hostName, command);
-  }
-
-  if (name === "execute_local_command") {
-    const { command } = z.object({
-      command: z.string()
-    }).parse(args);
-    return executeLocal(command);
   }
 
   throw new Error(`Unknown tool: ${name}`);

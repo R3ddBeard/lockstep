@@ -20,6 +20,9 @@ All notable changes to Lockstep will be documented in this file.
 ### Security
 - Config file permission validation on load
 - Config files excluded from git
-- Encrypted local config (`config.local.json`) via AES-256-GCM + PBKDF2 (100k iterations, SHA-512)
-- `lockstep local` CLI to set/get/unset encrypted secrets, passphrase-gated via `LOCKSTEP_LOCAL_PASSPHRASE`
-- `loadConfig()` merges encrypted local secrets into the base config
+- Config validation with strict permission checks (`config.json` must be `0o600`)
+
+## [0.2.0] - 2026-12-06
+
+### Removed
+- Removed `execute_local_command` tool and the `src/local.js` executor. It let the agent run arbitrary commands on the wrapper host (the same machine that holds the SSH keys and DBs), which undermined the credential-opacity security model. All command execution now goes through the mediated, granted, logged SSH path only.

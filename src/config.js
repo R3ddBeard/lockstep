@@ -1,9 +1,7 @@
 import fs from "fs";
 import { z } from "zod";
-import { decrypt, exists } from "./config.local.js";
 
 const CONFIG_PATH = process.env.LOCKSTEP_CONFIG || "config.json";
-const LOCAL_CONFIG = process.env.LOCKSTEP_LOCAL_CONFIG || "config.local.json";
 
 export const ConfigSchema = z.object({
   hosts: z.record(z.object({
@@ -29,15 +27,6 @@ export function loadConfig() {
   const raw = fs.readFileSync(CONFIG_PATH, "utf-8");
   const parsed = JSON.parse(raw);
   const config = ConfigSchema.parse(parsed);
-
-  // Merge encrypted local secrets if present
-  if (exists(LOCAL_CONFIG)) {
-    const secrets = decrypt(LOCAL_CONFIG, process.env.LOCKSTEP_LOCAL_PASSPHRASE);
-    return {
-      ...config,
-      ...secrets
-    };
-  }
 
   return config;
 }

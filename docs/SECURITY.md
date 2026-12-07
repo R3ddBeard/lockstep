@@ -10,7 +10,8 @@ Lockstep ensures credential opacity: private SSH keys are never exposed to agent
 ## Controls
 * Private keys owned by dedicated system user, 600 permissions
 * MCP server mediates all access
-* Command blocklist/allowlist
+* Single execution path: every command runs over SSH through the granted, logged path
+* Command blocklist
 * Time-bound grants per host
 * Audit log to SQLite
 
