@@ -33,8 +33,8 @@ The agent only ever sends command strings. Private keys, host credentials, and S
 ## Installation
 
 ```bash
-git clone https://github.com/R3ddBeard/Lockstep.git
-cd Lockstep
+git clone https://github.com/R3ddBeard/lockstep.git
+cd lockstep
 npm install
 ```
 
