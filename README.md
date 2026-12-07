@@ -8,7 +8,7 @@ Agents can execute commands on remote hosts **without ever seeing private SSH ke
 
 ```
 ┌─────────────┐     JSON-RPC (stdio)     ┌─────────────────┐    SSH    ┌───────────────┐
-│  Pi / Agent  │ ◄──────────────────────► │  Lockstep MCP    │ ◄──────── │  Remote Host  │
+│  Agent       │ ◄──────────────────────► │  Lockstep MCP    │ ◄──────── │  Remote Host  │
 │              │      tools/call          │  Wrapper Server  │  private │               │
 │  Sends only  │                          │                   │  key     │               │
 │  commands    │  ┌─────────────────┐    │ • Policy check   │          │               │
@@ -98,7 +98,22 @@ Lockstep enforces `0600` permissions on `config.json`. The server refuses to sta
 npm start
 ```
 
-### Add to Pi
+### Add to an MCP harness
+
+Lockstep is a standard MCP server that speaks JSON-RPC over stdio, so it works with any MCP client (Pi, Claude Desktop, Cline, Roo Code, Warp, etc.). Add it with the server configuration that your harness uses. For example, add a `servers` entry to your harness's `mcp.json`:
+
+```json
+{
+  "servers": {
+    "lockstep": {
+      "command": "node",
+      "args": ["/path/to/lockstep/src/index.js"]
+    }
+  }
+}
+```
+
+Or from the command line (e.g. Pi):
 
 ```bash
 pi mcp add lockstep -- node /path/to/lockstep/src/index.js
