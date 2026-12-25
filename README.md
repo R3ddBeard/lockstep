@@ -181,11 +181,11 @@ Every command attempt is recorded to SQLite (`audit.db` by default, override wit
 - **Single execution path**: All command execution goes through the mediated, granted, logged SSH path. There is no separate local command path, so the agent cannot bypass grants, the audit log, or policy.
 - **Bounded access**: Grants expire; without an active grant, hosts are inaccessible.
 - **Auditability**: Every attempt is logged for forensic review.
-- **Defense in depth**: Config file permissions are enforced; secrets can be stored encrypted.
+- **Defense in depth**: Config file permissions are enforced, and host keys are pinned (see below).
 
 ### Host key verification
 
-By default, `hostVerifier: () => true` accepts host keys without prompt (deliberate trade-off for interactive agent contexts). For production, consider pinning host keys or using a known_hosts file to prevent MITM attacks.
+Host keys are **pinned**: each host in `config.json` must set `hostKeyFingerprint` (the `SHA-256:base64` value printed by `ssh-keyscan -E sha256 <host>`). The SSH client compares the negotiated host key against the pin on every connection and rejects the connection on a mismatch — and also refuses to connect when no pin is configured. There is no auto-accept fallback, so a man-in-the-middle cannot present an arbitrary key.
 
 ## Project Structure
 

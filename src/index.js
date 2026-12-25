@@ -37,11 +37,13 @@ const TOOLS = [
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
 
 async function executeRemote(hostName, command) {
-  if (!config.hosts[hostName]) {
+  if (!Object.hasOwn(config.hosts, hostName)) {
+    await logCommand(hostName, command, "unknown-host").catch(() => {});
     throw new Error("Unknown host");
   }
 
   if (!await checkGrant(hostName)) {
+    await logCommand(hostName, command, "no-grant").catch(() => {});
     throw new Error("No active grant for host");
   }
 
@@ -51,8 +53,8 @@ async function executeRemote(hostName, command) {
   }
 
   try {
-    const { stdout, stderr } = await runSshCommand(config.hosts[hostName], command);
-    await logCommand(hostName, command, "executed");
+    const { stdout, stderr, code } = await runSshCommand(config.hosts[hostName], command);
+    await logCommand(hostName, command, code === 0 ? "executed" : "failed").catch(() => {});
     return {
       _meta: { host: hostName, command },
       content: [
@@ -60,7 +62,7 @@ async function executeRemote(hostName, command) {
       ]
     };
   } catch (err) {
-    await logCommand(hostName, command, "failed");
+    await logCommand(hostName, command, "failed").catch(() => {});
     throw err;
   }
 }
